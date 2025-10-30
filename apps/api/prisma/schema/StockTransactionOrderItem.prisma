@@ -1,0 +1,10 @@
+model StockTransactionOrderItem {
+  id                 Int                @id @default(autoincrement())
+  stockTransactionId Int
+  orderItemId        Int
+
+  stockTransaction   StockTransaction   @relation(fields: [stockTransactionId], references: [id])
+  orderItem          OrderItem          @relation(fields: [orderItemId], references: [id])
+
+  @@unique([stockTransactionId, orderItemId])
+}

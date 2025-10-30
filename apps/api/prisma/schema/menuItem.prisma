@@ -1,0 +1,20 @@
+model MenuItem {
+    id Int @id @default(autoincrement())
+    name String
+    price Decimal @db.Decimal(10,2)
+    sku String? @unique
+    description String?
+    categoryId Int?
+    category MenuCategory? @relation(fields: [categoryId], references: [id])
+    image3dUrl String?
+
+    videoUrl             String?
+    nutrition            Json?
+
+    estimatedPrepMinutes Int?
+    ingredients MenuItemIngredient[]
+    orderItems OrderItem[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    deletedAt DateTime?
+}

@@ -1,0 +1,23 @@
+model Order {
+  id             Int        @id @default(autoincrement())
+  source         OrderSource
+  reservationId  Int? @unique    
+  reservation    Reservation? @relation(fields: [reservationId], references: [id])
+
+  orderTables    OrderTable[]
+
+  customerName   String?
+  customerPhone  String?
+  notes          String?
+  totalAmount    Decimal    @db.Decimal(10,2)
+  status         OrderStatus @default(PENDING)
+  createdAt      DateTime   @default(now())
+  updatedAt      DateTime   @updatedAt
+  orderItems     OrderItem[]
+  payments       Payment[]
+  createdByStaffId Int?
+  kitchenTicket  KitchenTicket?
+  printedAt      DateTime?
+  guestSessionId String?
+  guestSession   GuestSession?
+}

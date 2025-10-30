@@ -1,0 +1,14 @@
+model Payment {
+  id           Int         @id @default(autoincrement())
+  orderId      Int?
+  order        Order?      @relation(fields: [orderId], references: [id])
+  reservationId Int? @unique
+  reservation  Reservation? @relation(fields: [reservationId], references: [id])
+  method       PaymentMethod
+  gatewayRef   String? 
+  amount       Decimal     @db.Decimal(10,2)
+  status       PaymentStatus @default(PENDING)
+  paidAt       DateTime?
+  rawMeta      Json?
+  createdAt    DateTime    @default(now())
+}

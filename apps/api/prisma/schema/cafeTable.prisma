@@ -1,0 +1,14 @@
+model CafeTable {
+    id Int @id @default(autoincrement())
+    label String
+    seats Int @default(2)
+    status TableStatus?
+    qrcode QRCode?
+    orderTables OrderTable[]
+    reservation ReservationTable[]
+    guestSession GuestSession[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+
+    @@unique([label])
+}

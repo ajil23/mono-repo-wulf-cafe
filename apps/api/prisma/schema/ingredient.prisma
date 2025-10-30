@@ -1,0 +1,12 @@
+model Ingredient {
+    id Int @id @default(autoincrement())
+    name String @unique
+    unit String
+    currentStock Float @default(0)
+    lowStockAlert Float?
+    menuLinks MenuItemIngredient[]
+    stockLogs StockTransaction[]
+    createdAt DateTime @default(now())
+    updatedAt DateTime @updatedAt
+    deletedAt DateTime?
+}

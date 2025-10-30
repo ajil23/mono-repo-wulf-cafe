@@ -1,0 +1,12 @@
+model KitchenTicket {
+  id             String   @id
+  orderId        Int      @unique
+  order          Order    @relation(fields: [orderId], references: [id])
+  status         String
+  tableLabel     String[]
+  customerName   String?
+  notes          String?
+  snapshotData   Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}

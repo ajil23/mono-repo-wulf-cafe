@@ -1,0 +1,8 @@
+model QRCode {
+    id Int @id @default(autoincrement())
+    code String @unique
+    tableId Int? @unique
+    table CafeTable? @relation(fields: [tableId], references: [id])
+    imageUrl String?
+    createdAt DateTime @default(now())
+}

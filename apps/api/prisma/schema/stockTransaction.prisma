@@ -1,0 +1,21 @@
+model StockTransaction {
+  id                Int                     @id @default(autoincrement())
+  ingredientId      Int
+  ingredient        Ingredient              @relation(fields: [ingredientId], references: [id])
+  change            Float
+  type              StockTransactionType    @default(DEDUCT)
+  status            StockTransactionStatus  @default(ACTIVE)
+  reason            String?
+  orderId           Int?
+  orderItems        StockTransactionOrderItem[]
+  createdByStaffId  Int?
+  expiresAt         DateTime?
+  createdAt         DateTime                @default(now())
+  releasedAt        DateTime?
+  convertedAt       DateTime?
+
+  @@index([orderId])
+  @@index([ingredientId])
+  @@index([type, status])
+  @@index([expiresAt])
+}

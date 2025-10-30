@@ -1,0 +1,13 @@
+model MenuItemIngredient {
+    id Int @id @default(autoincrement())
+    menuItemId Int
+    menuItem MenuItem @relation(fields: [menuItemId], references: [id])
+    ingredientId Int
+    ingredient Ingredient @relation(fields: [ingredientId], references: [id])
+    qty Float
+    createdAt DateTime @default(now())
+
+@@index([menuItemId])
+@@index([ingredientId])
+@@unique([menuItemId, ingredientId])
+}

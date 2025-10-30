@@ -1,0 +1,11 @@
+model ReservationTable {
+  id            Int         @id @default(autoincrement())
+  reservation   Reservation @relation(fields: [reservationId], references: [id])
+  reservationId Int
+  table         CafeTable   @relation(fields: [tableId], references: [id])
+  tableId       Int
+  extraSeats    Int?        
+  createdAt     DateTime    @default(now())
+
+  @@unique([reservationId, tableId])
+}

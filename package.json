@@ -1,0 +1,16 @@
+{
+  "name": "wulfcafe-monorepo",
+  "private": true,
+  "packageManager": "npm@11.6.1",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces",
+    "type-check": "npm run type-check --workspaces"
+  },
+  "devDependencies": {
+    "turbo": "^2.5.8"
+  }
+}

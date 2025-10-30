@@ -1,0 +1,14 @@
+model GuestSession {
+  id            String    @id @default(uuid())
+  deviceId      String
+  tableId       Int
+  table         CafeTable @relation(fields: [tableId], references: [id])
+  qrCodeString  String
+  activeOrderId Int?      @unique
+  activeOrder   Order?    @relation(fields: [activeOrderId], references: [id])
+  lockedAt      DateTime  @default(now())
+  expiresAt     DateTime?
+  
+  @@unique([deviceId, tableId])
+  @@index([expiresAt])
+}

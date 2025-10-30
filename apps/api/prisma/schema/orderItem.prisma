@@ -1,0 +1,17 @@
+model OrderItem {
+  id             Int           @id @default(autoincrement())
+  order          Order         @relation(fields: [orderId], references: [id])
+  orderId        Int
+  menuItem       MenuItem      @relation(fields: [menuItemId], references: [id])
+  menuItemId     Int
+  qty            Int
+  unitPrice      Decimal       @db.Decimal(10,2)
+  totalPrice     Decimal       @db.Decimal(10,2)
+  status         OrderItemStatus @default(PENDING)
+  assignedStaffId Int?
+  note           String?
+  prepTime       PrepTime?
+  createdAt      DateTime      @default(now())
+
+  stockTransactions StockTransactionOrderItem[]
+}

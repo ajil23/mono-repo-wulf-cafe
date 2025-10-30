@@ -1,0 +1,8 @@
+node_modules/
+.env
+*/generated/prisma
+/logs
+/public/qrcodes/*
+!/public/qrcodes/.gitkeep
+coverage/
+postman_collections/

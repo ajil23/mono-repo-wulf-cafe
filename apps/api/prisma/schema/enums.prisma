@@ -1,0 +1,75 @@
+enum RoleName {
+  ADMIN
+  CHEF
+  HEADCHEF
+  CASHIER
+  WAITER
+}
+
+enum TableStatus {
+  AVAILABLE
+  OCCUPIED
+  RESERVED
+  MAINTENANCE
+}
+
+enum StockTransactionType {
+  RESERVE
+  DEDUCT
+  RELEASE
+  ADJUSTMENT
+}
+
+enum StockTransactionStatus {
+  ACTIVE
+  RELEASED
+  CONVERTED
+}
+
+enum OrderSource {
+  QR_SCAN
+  RESERVATION
+  WALK_IN
+}
+
+enum OrderStatus {
+  PENDING
+  PENDING_ARRIVAL
+  PREPARING
+  COMPLETED
+  READY
+  SERVED
+  CANCELED
+}
+
+enum OrderItemStatus {
+  PENDING
+  PENDING_ARRIVAL
+  PREPARING
+  COMPLETED
+  READY
+  SERVED
+  CANCELED
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  ARRIVED
+  COMPLETED
+  CANCELED
+  EXPIRED
+}
+
+enum PaymentMethod {
+  QRIS
+  GATEWAY
+  CASH
+}
+
+enum PaymentStatus {
+  PENDING
+  SUCCESS
+  FAILED
+  REFUNDED
+}

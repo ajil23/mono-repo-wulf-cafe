@@ -1,0 +1,11 @@
+model PrepTime {
+    id                  Int @id @default(autoincrement())
+    orderItemId         Int @unique
+    orderItem           OrderItem @relation(fields: [orderItemId], references: [id])
+    startedAt           DateTime?
+    completedAt         DateTime?
+    actualMinutes       Int?
+    estimatedMinutes    Int?
+    createdAt           DateTime @default(now())
+    updatedAt           DateTime @updatedAt
+}

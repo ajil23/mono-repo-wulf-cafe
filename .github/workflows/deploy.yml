@@ -1,0 +1,131 @@
+name: Deploy Pipeline
+
+on:
+  workflow_run:
+    workflows: ["CI Pipeline"]
+    types:
+      - completed
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.VPS_HOST }}
+          username: ${{ secrets.VPS_USER }}
+          key: ${{ secrets.VPS_SSH_KEY }}
+          port: ${{ secrets.VPS_SSH_PORT || 22 }}
+          timeout: 30m
+          script: |
+            set -e
+
+            # Colors for output
+            RED='\033[0;31m'
+            GREEN='\033[0;32m'
+            YELLOW='\033[1;33m'
+            NC='\033[0m' # No Color
+
+            echo -e "${GREEN}=== WulfCafe Deployment Started ===${NC}"
+
+            # Navigate to project directory
+            cd ~/wulfcafe || {
+              echo -e "${YELLOW}Project directory not found. Cloning repository...${NC}"
+              cd ~
+              git clone ${{ secrets.REPO_URL }} wulfcafe
+              cd wulfcafe
+            }
+
+            # Pull latest changes
+            echo -e "${GREEN}Pulling latest changes...${NC}"
+            git fetch --all
+            git reset --hard origin/main
+            git pull origin main
+
+            # Check if .env exists
+            if [ ! -f .env ]; then
+              echo -e "${RED}ERROR: .env file not found!${NC}"
+              echo -e "${YELLOW}Please create .env file from .env.example${NC}"
+              exit 1
+            fi
+
+            # Load environment variables
+            export $(cat .env | grep -v '^#' | xargs)
+
+            # Stop existing containers
+            echo -e "${GREEN}Stopping existing containers...${NC}"
+            docker compose -f docker-compose.prod.yml down || true
+
+            # Remove old images (optional, saves disk space)
+            echo -e "${YELLOW}Cleaning up old images...${NC}"
+            docker image prune -f || true
+
+            # Build and start containers
+            echo -e "${GREEN}Building and starting containers...${NC}"
+            docker compose -f docker-compose.prod.yml up -d --build --remove-orphans
+
+            # Wait for database to be ready
+            echo -e "${GREEN}Waiting for database to be ready...${NC}"
+            timeout=60
+            elapsed=0
+            until docker exec wulfcafe-db pg_isready -U ${POSTGRES_USER:-wulfcafe} > /dev/null 2>&1; do
+              if [ $elapsed -ge $timeout ]; then
+                echo -e "${RED}Database failed to start within ${timeout}s${NC}"
+                exit 1
+              fi
+              echo "Waiting for database... ($elapsed/$timeout)"
+              sleep 2
+              elapsed=$((elapsed + 2))
+            done
+            echo -e "${GREEN}Database is ready!${NC}"
+
+            # Run Prisma migrations
+            echo -e "${GREEN}Running database migrations...${NC}"
+            docker exec wulfcafe-api npx prisma migrate deploy || {
+              echo -e "${RED}Migration failed!${NC}"
+              exit 1
+            }
+
+            # Check container health
+            echo -e "${GREEN}Checking container health...${NC}"
+            sleep 10
+            docker compose -f docker-compose.prod.yml ps
+
+            # Verify services are running
+            echo -e "${GREEN}Verifying services...${NC}"
+
+            if ! docker ps | grep -q wulfcafe-web; then
+              echo -e "${RED}Frontend (web) container is not running!${NC}"
+              docker logs wulfcafe-web --tail 50
+              exit 1
+            fi
+
+            if ! docker ps | grep -q wulfcafe-api; then
+              echo -e "${RED}Backend (api) container is not running!${NC}"
+              docker logs wulfcafe-api --tail 50
+              exit 1
+            fi
+
+            if ! docker ps | grep -q wulfcafe-caddy; then
+              echo -e "${RED}Caddy container is not running!${NC}"
+              docker logs wulfcafe-caddy --tail 50
+              exit 1
+            fi
+
+            echo -e "${GREEN}=== Deployment Completed Successfully! ===${NC}"
+            echo -e "${GREEN}Your application should be available at: https://${{ secrets.DOMAIN }}${NC}"
+
+      - name: Notify deployment status
+        if: always()
+        run: |
+          if [ "${{ job.status }}" == "success" ]; then
+            echo "✅ Deployment successful!"
+          else
+            echo "❌ Deployment failed!"
+          fi
